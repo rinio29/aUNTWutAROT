@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aunt Wu's Predictions</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #b02818;
+            --teal: #0b3040;
+            --cream: #fbe9dc;
+            --gold: #e9b95a;
+            --ink: #1d2b3a;
+            --brown: #7a4a1c;
+            --cw: clamp(88px,min(16vw,21vh),240px);
+            --ch: calc(var(--cw)*1.515);
+            --bar-h: clamp(56px,10vh,96px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden
+        }
+
+        body {
+            background: var(--red) url("assets/site.jpg") center/cover no-repeat;
+            font-family: 'EB Garamond',Georgia,serif;
+            color: var(--cream);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ---------- Aunt Wu ---------- */
+
+        .aunt {
+            position: fixed;
+            left: 2vw;
+            top: 0;
+            height: clamp(130px,32vh,330px);
+            z-index: 5;
+            pointer-events: none;
+            animation: bob 6s ease-in-out infinite;
+        }
+
+            .aunt img {
+                height: 100%;
+                display: block;
+                object-fit: contain;
+                transition: opacity .3s ease;
+            }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(6px)
+            }
+        }
+
+        /* ---------- Title ---------- */
+
+        .title {
+            position: fixed;
+            right: 3vw;
+            top: 1.6vh;
+            text-align: right;
+            z-index: 5;
+            pointer-events: none;
+            font-family: 'Cinzel Decorative',Georgia,serif;
+            font-weight: 400;
+            text-transform: uppercase;
+            font-size: clamp(1.25rem,5.4vw,4.4rem);
+            line-height: 1.12;
+            letter-spacing: .02em;
+        }
+
+            .title .orn {
+                display: flex;
+                align-items: center;
+                gap: .6em;
+                margin: 0 0 .5em auto;
+                width: min(80%,26rem);
+                font-size: .35em;
+                color: var(--cream);
+                opacity: .9;
+            }
+
+                .title .orn::before,
+                .title .orn::after {
+                    content: "";
+                    flex: 1;
+                    height: 2px;
+                    background: currentColor;
+                }
+
+        .bg-has-title .title {
+            display: none
+        }
+
+        /* ---------- Stage + cards ---------- */
+
+        .stage {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: var(--bar-h);
+            z-index: 2;
+        }
+
+        .deck {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 0;
+            height: 0;
+        }
+
+        .card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: var(--cw);
+            height: var(--ch);
+            margin: calc(var(--ch)/-2) 0 0 calc(var(--cw)/-2);
+            border: 0;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+            perspective: 900px;
+            outline: none;
+            transform: translate(var(--x,0px),var(--y,0px)) rotate(var(--r,0deg)) scale(var(--s,1));
+            translate: 0 0;
+            transition: transform .6s cubic-bezier(.22,.8,.25,1),opacity .5s ease,translate .2s ease;
+            will-change: transform;
+        }
+
+            .stage.idle .card:hover,
+            .stage.choose .card:hover,
+            .card:focus-visible {
+                translate: 0 -14px;
+            }
+
+        .stage.idle .card:focus-visible,
+        .stage.choose .card:focus-visible {
+            filter: drop-shadow(0 0 8px var(--gold));
+        }
+
+        .stage.busy .card,
+        .stage.done .card {
+            cursor: default
+        }
+
+        .inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform .85s cubic-bezier(.4,.1,.2,1);
+        }
+
+        .card.flipped .inner {
+            transform: rotateY(180deg)
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: calc(var(--cw)*.05);
+        }
+
+            .face img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+                pointer-events: none;
+                filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+            }
+
+        .front {
+            transform: rotateY(180deg)
+        }
+
+        .card.flipped .front img {
+            filter: drop-shadow(0 0 26px rgba(255,205,110,.6)) drop-shadow(0 8px 14px rgba(0,0,0,.4));
+        }
+
+        /* Card image fallbacks */
+
+        .face.noimg {
+            border: 3px solid var(--brown);
+            box-shadow: 0 6px 12px rgba(0,0,0,.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8px;
+            font-family: 'Cinzel Decorative',serif;
+            color: var(--ink);
+        }
+
+        .back.noimg {
+            background: radial-gradient(circle at 50% 50%,#f6dc9a,#d9a95a);
+            font-size: calc(var(--cw)*.5);
+            color: #1c3b66;
+        }
+
+            .back.noimg::after {
+                content: "\273A"
+            }
+
+        .front.noimg {
+            background: linear-gradient(160deg,#f7e6bd,#ebcf92);
+            font-size: calc(var(--cw)*.12);
+            line-height: 1.2;
+        }
+
+        /* ---------- Reveal panel ---------- */
+
+        .panel {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: min(440px,88vw);
+            padding: 1.5rem 1.8rem 1.3rem;
+            background: linear-gradient(160deg,#f8e8c2,#ebcf92);
+            color: var(--ink);
+            border: 2px solid var(--brown);
+            border-radius: 14px;
+            box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 5px rgba(122,74,28,.12);
+            opacity: 0;
+            pointer-events: none;
+            user-select: text;
+            -webkit-user-select: text;
+            transform: translate(var(--px,0px),calc(var(--py,0px) + 18px));
+            transition: opacity .7s ease,transform .7s ease;
+        }
+
+            .panel.show {
+                opacity: 1;
+                pointer-events: auto;
+                transform: translate(var(--px,0px),var(--py,0px));
+            }
+
+            .panel .num {
+                font-size: .95rem;
+                letter-spacing: .3em;
+                text-transform: uppercase;
+                color: var(--brown);
+            }
+
+            .panel h2 {
+                font-family: 'Cinzel Decorative',serif;
+                font-weight: 700;
+                font-size: clamp(1.4rem,2.6vw,2rem);
+                color: #9c2412;
+                line-height: 1.15;
+                margin: .2rem 0 .15rem;
+            }
+
+            .panel .key {
+                font-style: italic;
+                color: #46586b;
+                font-size: 1.1rem;
+            }
+
+            .panel .rule {
+                height: 2px;
+                margin: .9rem 0;
+                background: linear-gradient(90deg,var(--brown),transparent);
+            }
+
+            .panel .text {
+                font-size: clamp(1.1rem,1.9vw,1.4rem);
+                line-height: 1.5;
+                font-weight: 500;
+            }
+
+            .panel .sig {
+                margin-top: .9rem;
+                text-align: right;
+                font-style: italic;
+                color: var(--brown);
+                font-size: 1.1rem;
+            }
+
+        /* ---------- Bottom bar ---------- */
+
+        .bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--bar-h);
+            z-index: 6;
+            background: var(--teal);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0 clamp(16px,2vw,32px);
+            font-size: clamp(1.05rem,2.5vw,2.2rem);
+        }
+
+        .bg-has-bar .bar {
+            background: transparent
+        }
+
+        .bar p {
+            flex: 1;
+            transition: opacity .3s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,.25);
+        }
+
+        .again {
+            font: inherit;
+            font-size: .7em;
+            color: var(--cream);
+            background: rgba(11,48,64,.85);
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            padding: .3em 1.1em;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .4s,background .2s;
+        }
+
+            .again.show {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .again:hover {
+                background: var(--gold);
+                color: var(--teal);
+            }
+
+        /* ---------- Background music controls ---------- */
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            flex: 0 0 auto;
+            font-size: clamp(.85rem,1.5vw,1.15rem);
+        }
+
+            .music-controls button {
+                color: var(--cream);
+                background: rgba(11,48,64,.85);
+                border: 1.5px solid var(--gold);
+                border-radius: 999px;
+                padding: .35em .8em;
+                font: inherit;
+                font-size: .85em;
+                cursor: pointer;
+            }
+
+                .music-controls button:hover {
+                    background: var(--gold);
+                    color: var(--teal);
+                }
+
+            .music-controls input[type="range"] {
+                width: clamp(65px,9vw,115px);
+                accent-color: var(--gold);
+                cursor: pointer;
+            }
+
+            .music-controls .volume-icon {
+                font-size: .95em;
+            }
+
+        @media(max-width:700px) {
+            .bar {
+                gap: .5rem;
+                padding: 0 10px;
+            }
+
+            .music-controls {
+                gap: .3rem;
+            }
+
+                .music-controls button {
+                    padding: .3em .55em;
+                }
+
+                .music-controls input[type="range"] {
+                    width: 58px;
+                }
+        }
+
+        /* ---------- Welcome + daily hint popup ---------- */
+
+        .welcome {
+            margin: auto;
+            width: min(440px,90vw);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.6rem 1.8rem;
+            text-align: center;
+            font-family: 'EB Garamond',Georgia,serif;
+            background: linear-gradient(160deg,#f8e8c2,#ebcf92);
+            color: var(--ink);
+            border: 2px solid var(--brown);
+            border-radius: 14px;
+            box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 5px rgba(122,74,28,.12);
+        }
+
+            .welcome::backdrop {
+                background: rgba(11,48,64,.7);
+            }
+
+            .welcome h2 {
+                font-family: 'Cinzel Decorative',Georgia,serif;
+                font-size: clamp(1.3rem,3vw,1.8rem);
+                color: #9c2412;
+                margin-bottom: .6rem;
+            }
+
+            .welcome p {
+                font-size: 1.15rem;
+                line-height: 1.45;
+            }
+
+            .welcome .hint-label {
+                margin-top: 1.1rem;
+                padding-top: .9rem;
+                border-top: 2px solid rgba(122,74,28,.35);
+                font-size: .9rem;
+                letter-spacing: .25em;
+                text-transform: uppercase;
+                color: var(--brown);
+            }
+
+            .welcome .hint {
+                font-style: italic;
+                font-size: 1.25rem;
+                margin-top: .3rem;
+            }
+
+            .welcome button {
+                margin-top: 1.2rem;
+                font: inherit;
+                font-size: 1.1rem;
+                color: var(--cream);
+                background: var(--teal);
+                border: 1.5px solid var(--gold);
+                border-radius: 999px;
+                padding: .4em 1.4em;
+                cursor: pointer;
+            }
+
+                .welcome button:hover {
+                    background: var(--gold);
+                    color: var(--teal);
+                }
+
+        .hint-btn {
+            flex: 0 0 auto;
+            font: inherit;
+            font-size: clamp(.85rem,1.5vw,1.15rem);
+            color: var(--teal);
+            background: var(--gold);
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            padding: .35em .9em;
+            cursor: pointer;
+        }
+
+        @media(max-width:700px) {
+            :root {
+                --bar-h: 116px;
+            }
+
+            .bar {
+                flex-wrap: wrap;
+                justify-content: center;
+                align-content: center;
+                row-gap: .4rem;
+                font-size: 1rem;
+                text-align: center;
+            }
+
+                .bar p {
+                    flex: 1 0 100%;
+                }
+
+            .again {
+                font-size: .9rem;
+            }
+        }
+
+        /* ---------- Responsive ---------- */
+
+        @media(max-width:700px) {
+            :root {
+                --cw: clamp(84px,min(27vw,22vh),170px);
+            }
+
+            .aunt {
+                left: 1vw;
+                height: clamp(90px,17vh,170px);
+            }
+
+            .panel {
+                padding: 1.1rem 1.3rem 1rem
+            }
+        }
+
+        @media(max-height:520px) {
+            .panel .text {
+                font-size: 1rem;
+                line-height: 1.35;
+            }
+
+            .panel {
+                padding: .9rem 1.2rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Welcome message + daily hint -->
+    <dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+        <h2 id="welcomeTitle">Welcome, traveler</h2>
+        <p>Aunt Wu has been expecting you. Clear your mind, shuffle the cards and choose the one that calls to you.</p>
+        <div class="hint-label">Today's hint</div>
+        <p class="hint" id="dailyHint"></p>
+        <form method="dialog">
+            <button type="submit">Enter</button>
+        </form>
+    </dialog>
+
+    <!-- Aunt Wu -->
+    <div class="aunt">
+        <img id="auntImage"
+             src="assets/neutral.png"
+             alt="Aunt Wu"
+             onerror="this.style.display='none'">
+    </div>
+
+    <!-- Title -->
+    <h1 class="title">
+        <div class="orn" aria-hidden="true">&#10043;</div>
+        Aunt Wu's<br>Predictions
+    </h1>
+
+    <!-- Cards stage -->
+    <main class="stage idle" id="stage">
+
+        <div class="deck" id="deck"></div>
+
+        <article class="panel" id="panel" aria-live="polite">
+            <div class="num" id="pNum"></div>
+            <h2 id="pName"></h2>
+            <div class="key" id="pKey"></div>
+            <div class="rule"></div>
+            <p class="text" id="pText"></p>
+            <div class="sig">&mdash; Aunt Wu has spoken</div>
+        </article>
+
+    </main>
+
+    <!-- Bottom bar -->
+    <footer class="bar">
+        <p id="msg">tap to shuffle the cards and the truth will be revealed</p>
+        <button class="hint-btn" id="hintBtn" type="button">✦ Daily hint</button>
+        <div class="music-controls" aria-label="Background music controls">
+            <button id="musicToggle" type="button" aria-label="Play background music">▶ PLAY</button>
+            <button id="musicStop" type="button" aria-label="Stop background music">■ STOP</button>
+            <label class="volume-icon" for="musicVolume" title="Volume">🔊</label>
+            <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Music volume">
+        </div>
+        <button class="again" id="again" type="button">draw again</button>
+    </footer>
+
+    <audio id="backgroundMusic" autoplay preload="auto" src="assets/son1.mpeg"></audio>
+
+    <script>
+
+        /* ============================================================
+           ASSETS
+           ============================================================ */
+
+        const ASSETS = 'assets/';
+
+        /* ============================================================
+           BACKGROUND MUSIC PLAYLIST
+           Put son1.mpeg ... son4.mpeg inside the assets folder.
+           Browsers may require a user click before audio can start.
+           ============================================================ */
+        const music = document.getElementById('backgroundMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicStop = document.getElementById('musicStop');
+        const musicVolume = document.getElementById('musicVolume');
+        const musicTracks = ['son4.mpeg'];
+        let musicTrackIndex = 0;
+        let musicStopped = true;
+
+        music.volume = Number(musicVolume.value);
+        music.src = ASSETS + musicTracks[musicTrackIndex];
+
+        async function playBackgroundMusic() {
+            musicStopped = false;
+            musicToggle.textContent = 'Ⅱ PAUSE';
+            musicToggle.setAttribute('aria-label', 'Pause background music');
+            try {
+                await music.play();
+            } catch (error) {
+                musicToggle.textContent = '▶ PLAY';
+                musicToggle.setAttribute('aria-label', 'Play background music');
+            }
+        }
+
+        music.addEventListener('ended', () => {
+            if (musicStopped) return;
+            musicTrackIndex = (musicTrackIndex + 1) % musicTracks.length;
+            music.src = ASSETS + musicTracks[musicTrackIndex];
+            playBackgroundMusic();
+        });
+
+        musicToggle.addEventListener('click', () => {
+            if (music.paused) {
+                playBackgroundMusic();
+            } else {
+                music.pause();
+                musicToggle.textContent = '▶ PLAY';
+                musicToggle.setAttribute('aria-label', 'Play background music');
+            }
+        });
+
+        musicStop.addEventListener('click', () => {
+            musicStopped = true;
+            music.pause();
+            music.currentTime = 0;
+            musicTrackIndex = 0;
+            music.src = ASSETS + musicTracks[musicTrackIndex];
+            musicToggle.textContent = '▶ PLAY';
+            musicToggle.setAttribute('aria-label', 'Play background music');
+        });
+
+        musicVolume.addEventListener('input', () => {
+            music.volume = Number(musicVolume.value);
+        });
+
+        // Attempt audible autoplay immediately. If the browser blocks it, retry
+        // automatically on the visitor's first interaction anywhere on the page.
+        // Browsers do not allow a page to override their audible-autoplay policy.
+        playBackgroundMusic();
+        const startOnFirstInteraction = () => {
+            if (music.paused && !musicStopped) playBackgroundMusic();
+            document.removeEventListener('pointerdown', startOnFirstInteraction);
+            document.removeEventListener('keydown', startOnFirstInteraction);
+        };
+        document.addEventListener('pointerdown', startOnFirstInteraction, { once: true });
+        document.addEventListener('keydown', startOnFirstInteraction, { once: true });
+
+        const BACK = ASSETS + 'backside.png';
+        const BACK_COUNT = 7;
+
+        /* ============================================================
+           AUNT WU EXPRESSIONS
+           ============================================================ */
+
+        const auntImage = document.getElementById('auntImage');
+
+        function setAuntExpression(expression) {
+
+            auntImage.style.opacity = 0;
+
+            setTimeout(() => {
+                auntImage.src = ASSETS + expression + '.png';
+                auntImage.style.opacity = 1;
+            }, 200);
+
+        }
+
+        /*
+          neutral  = site opening / waiting
+          thinking = shuffling
+          happy    = card revealed
+        */
+
+        /* ============================================================
+           CARDS
+           ============================================================ */
+
+        const CARDS = [
+
+            {
+                file: 'THEFOOL.png',
+                num: '0',
+                name: 'The Fool',
+                keyword: 'New beginnings',
+                texts: [
+                    "Today is for a soft beginning. Try something small, kind, and a little unexpected. Let Meng’s Brand remind you that love can grow from volcanic earth, and let the Festival Album guide your first step up the mountain.",
+
+                    "A new path is calling from Makapu’s volcano. Do not overthink it. Pack light, follow the climbing song, and trust that even a foolish little step can become the start of a beautiful tradition."
+                ]
+            },
+
+            {
+                file: 'THEMAGICIAN.png',
+                num: 'I',
+                name: 'The Magician',
+                keyword: 'Willpower & skill',
+                texts: [
+                    "You already have what you need today: courage, charm, and a little village magic. Use Meng’s Life Tips like a spell, then play the Festival Album and turn an ordinary moment into something powerful.",
+
+                    "Today, your voice has power. Say what you mean, make something with your hands, and do not hide your talent. Like volcanic earth shaped into a gift, your effort can become something people remember."
+                ]
+            },
+
+            {
+                file: 'THEHIGHPIRESTESS.png',
+                num: 'II',
+                name: 'The High Priestess',
+                keyword: 'Intuition & mystery',
+                texts: [
+                    "Listen closely today. The answer may not come from the clouds, but from your own quiet feeling. Read one of Meng’s Life Tips, play a village song, and let memory show you what the future cannot.",
+
+                    "Something hidden is moving beneath the surface, like lava under Makapu. Stay calm, observe, and do not rush the truth. The right song from the Festival Album may say what no one else can."
+                ]
+            },
+
+            {
+                file: 'THEEMPERESS.png',
+                num: 'III',
+                name: 'The Empress',
+                keyword: 'Abundance & growth',
+                texts: [
+                    "Today is for care, softness, and growth. Use something from Meng’s Brand, made from Makapu’s volcanic earth, and treat yourself like a panda lily waiting to bloom at the top of the climb.",
+
+                    "Love grows when it is cared for. Rest, create, sing, and let the village’s old memories feed your heart. The Festival Album is your reminder that beauty can return after fear."
+                ]
+            },
+
+            {
+                file: 'THEEMPEROR.png',
+                num: 'IV',
+                name: 'The Emperor',
+                keyword: 'Structure & leadership',
+                texts: [
+                    "Today asks for steady steps. Make a plan, hold your ground, and climb with patience. Meng’s Life Tips are here to keep your heart gentle, while the Festival Album keeps the whole group moving together.",
+
+                    "Be strong, but not cold. A good leader knows when to check the volcano, when to trust the team, and when to sing louder so no one feels alone on the mountain."
+                ]
+            },
+
+            {
+                file: 'THEHIEROPHANT.png',
+                num: 'V',
+                name: 'The Hierophant',
+                keyword: 'Wisdom & tradition',
+                texts: [
+                    "Today belongs to old traditions returning in a new way. Listen to the climbing songs, remember Makapu’s history, and let Meng’s Brand turn care into a ritual of love and trust.",
+
+                    "The village has learned that wisdom is not only prediction. It is memory, music, and the courage to climb again. Play the Festival Album and carry the old songs forward."
+                ]
+            }
+
+        ];
+
+        /* ============================================================
+           MESSAGES
+           ============================================================ */
+
+        const MSG = {
+            idle: 'tap to shuffle the cards and the truth will be revealed',
+            shuffle: 'the spirits are stirring the cards…',
+            choose: 'the cards are ready — choose the one that calls to you',
+            reveal: 'Aunt Wu has spoken. The cards never lie.'
+        };
+
+        /* ============================================================
+           GAME LOGIC
+           ============================================================ */
+
+        const $ = s => document.querySelector(s);
+
+        const stage = $('#stage');
+        const deck = $('#deck');
+        const panel = $('#panel');
+        const msg = $('#msg');
+        const again = $('#again');
+
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const sleep = ms => new Promise(r =>
+            setTimeout(r, reduce ? ms * 0.3 : ms)
+        );
+
+        let state = 'idle';
+        let cards = [];
+        let chosen = null;
+        let lastCard = -1;
+        let lastText = {};
+
+        /* State */
+
+        function setState(s, cls) {
+            state = s;
+            stage.className = 'stage ' + cls;
+        }
+
+        function setMsg(t) {
+            msg.style.opacity = 0;
+
+            setTimeout(() => {
+                msg.textContent = t;
+                msg.style.opacity = 1;
+            }, 150);
+        }
+
+        /* ============================================================
+           BUILD CARDS
+           ============================================================ */
+
+        for (let i = 0; i < BACK_COUNT; i++) {
+
+            const el = document.createElement('button');
+
+            el.className = 'card';
+            el.type = 'button';
+
+            el.setAttribute('aria-label', 'Tarot card ' + (i + 1));
+
+            el.innerHTML =
+                '<div class="inner">' +
+                '<div class="face back"><img alt="" draggable="false"></div>' +
+                '<div class="face front"><img alt="" draggable="false"></div>' +
+                '</div>';
+
+            const bi = el.querySelector('.back img');
+
+            bi.addEventListener('error', () => {
+                bi.parentNode.classList.add('noimg');
+                bi.remove();
+            });
+
+            bi.src = BACK;
+
+            el.addEventListener('click', () => onCard(el));
+
+            deck.appendChild(el);
+            cards.push(el);
+
+        }
+
+        /* ============================================================
+           CARD POSITIONS
+           ============================================================ */
+
+        function pose(el, p = {}) {
+
+            const q = Object.assign({
+                x: 0,
+                y: 0,
+                r: 0,
+                s: 1,
+                z: 1,
+                o: 1,
+                delay: 0,
+                dur: 600
+            }, p);
+
+            el._p = q;
+
+            el.style.setProperty('--x', q.x + 'px');
+            el.style.setProperty('--y', q.y + 'px');
+            el.style.setProperty('--r', q.r + 'deg');
+            el.style.setProperty('--s', q.s);
+
+            el.style.zIndex = q.z;
+            el.style.opacity = q.o;
+
+            const d = reduce ? 0 : q.dur;
+            const dl = reduce ? 0 : q.delay;
+
+            el.style.transitionDuration =
+                d + 'ms, ' + Math.min(d, 500) + 'ms, 200ms';
+
+            el.style.transitionDelay =
+                dl + 'ms, ' + dl + 'ms, 0ms';
+
+        }
+
+        const cardW = () => cards[0].offsetWidth;
+        const cardH = () => cards[0].offsetHeight;
+
+        const stepX = () =>
+            cardW() * (innerWidth < 700 ? 0.34 : 0.5);
+
+        function fan(delayStep = 0, dur = 600) {
+
+            const n = cards.length;
+            const st = stepX();
+
+            cards.forEach((el, i) => {
+
+                pose(el, {
+                    x: (i - (n - 1) / 2) * st,
+                    z: n - i,
+                    delay: i * delayStep,
+                    dur
+                });
+
+            });
+
+        }
+
+        /* ============================================================
+           SHUFFLE
+           ============================================================ */
+
+        async function shuffle() {
+
+            setState('shuffling', 'busy');
+
+            // Aunt Wu starts thinking
+            setAuntExpression('thinking');
+
+            setMsg(MSG.shuffle);
+
+            const n = cards.length;
+            const w = cardW();
+
+            // 1. Gather cards into one pile
+
+            cards.forEach((el, i) => {
+
+                pose(el, {
+                    x: 0,
+                    y: -i * 1.2,
+                    r: (Math.random() - .5) * 3,
+                    z: n - i,
+                    delay: i * 30,
+                    dur: 520
+                });
+
+            });
+
+            await sleep(520 + n * 30 + 120);
+
+            // 2. Riffle three times
+
+            for (let round = 0; round < 3; round++) {
+
+                const order = [...cards].sort(() => Math.random() - .5);
+
+                order.forEach((el, k) => {
+
+                    const side = k % 2 ? 1 : -1;
+
+                    pose(el, {
+                        x: side * w * .62,
+                        y: -(k >> 1) * 1.5,
+                        r: side * (7 + Math.random() * 4),
+                        z: k + 1,
+                        dur: 360
+                    });
+
+                });
+
+                await sleep(400);
+
+                order.forEach((el, k) => {
+
+                    pose(el, {
+                        x: (Math.random() - .5) * 4,
+                        y: -k * 1.2,
+                        r: (Math.random() - .5) * 4,
+                        z: k + 1,
+                        delay: k * 45,
+                        dur: 330
+                    });
+
+                });
+
+                await sleep(330 + n * 45 + 60);
+
+            }
+
+            // 3. Spread cards again
+
+            fan(70, 650);
+
+            await sleep(650 + n * 70);
+
+            setState('choose', 'choose');
+
+            // Waiting for the player to choose
+            setAuntExpression('neutral');
+
+            setMsg(MSG.choose);
+
+        }
+
+        /* ============================================================
+           RANDOM CARD + TEXT
+           ============================================================ */
+
+        function randomCard() {
+
+            let i;
+
+            do {
+                i = Math.floor(Math.random() * CARDS.length);
+            }
+            while (i === lastCard && CARDS.length > 1);
+
+            lastCard = i;
+
+            return i;
+
+        }
+
+        function randomText(i) {
+
+            const t = CARDS[i].texts;
+
+            let j = Math.floor(Math.random() * t.length);
+
+            if (t.length > 1 && j === lastText[i]) {
+                j = (j + 1) % t.length;
+            }
+
+            lastText[i] = j;
+
+            return t[j];
+
+        }
+
+        /* ============================================================
+           REVEAL LAYOUT
+           ============================================================ */
+
+        function revealLayout() {
+
+            const w = cardW();
+            const h = cardH();
+
+            const sw = stage.clientWidth;
+            const sh = stage.clientHeight;
+
+            const portrait = sw < 760 || sh > sw * 1.1;
+
+            const pw = panel.offsetWidth;
+            const ph = panel.offsetHeight;
+
+            let s, cx = 0, cy = 0, px, py;
+
+            const yShift = portrait ? 0 : sh * 0.03;
+
+            if (!portrait) {
+
+                const gap = Math.max(24, sw * 0.02);
+
+                s = Math.min(
+                    1.45,
+                    (sh - 40) / h,
+                    (sw - 40 - gap - pw) / w
+                );
+
+                const cw2 = w * s;
+                const total = cw2 + gap + pw;
+                const left = -total / 2;
+
+                cx = left + cw2 / 2;
+                px = left + cw2 + gap;
+                py = -ph / 2 + yShift;
+                cy = yShift;
+
+            } else {
+
+                const gap = 16;
+
+                const reserve = $('.aunt').offsetHeight + 6;
+
+                s = Math.max(
+                    .6,
+                    Math.min(1.3, (sh - reserve - ph - gap - 16) / h)
+                );
+
+                const ch2 = h * s;
+                const total = ch2 + gap + ph;
+                const top = reserve / 2 - total / 2;
+
+                cy = top + ch2 / 2;
+                px = -pw / 2;
+                py = top + ch2 + gap;
+
+            }
+
+            panel.style.setProperty('--px', px + 'px');
+            panel.style.setProperty('--py', py + 'px');
+
+            return { x: cx, y: cy, s };
+
+        }
+
+        /* ============================================================
+           PICK + REVEAL
+           ============================================================ */
+
+        async function pick(el) {
+
+            setState('revealing', 'busy');
+
+            const idx = randomCard();
+            const c = CARDS[idx];
+
+            chosen = el;
+
+            // Fill front face
+
+            const front = el.querySelector('.front');
+
+            front.classList.remove('noimg');
+            front.innerHTML = '';
+
+            const fi = document.createElement('img');
+
+            fi.alt = c.name;
+            fi.draggable = false;
+
+            fi.addEventListener('error', () => {
+
+                front.classList.add('noimg');
+                front.textContent = c.num + '\n' + c.name;
+                fi.remove();
+
+            });
+
+            fi.src = ASSETS + c.file;
+
+            front.appendChild(fi);
+
+            // Fill prediction panel
+
+            $('#pNum').textContent = c.num;
+            $('#pName').textContent = c.name;
+            $('#pKey').textContent = c.keyword;
+            $('#pText').textContent = randomText(idx);
+
+            // Other cards disappear
+
+            cards.forEach((o, i) => {
+
+                if (o !== el) {
+
+                    pose(o, Object.assign({}, o._p, {
+                        y: o._p.y + 60,
+                        o: 0,
+                        delay: i * 40,
+                        dur: 500
+                    }));
+
+                }
+
+            });
+
+            // Move chosen card
+
+            const L = revealLayout();
+
+            pose(el, {
+                x: L.x,
+                y: L.y,
+                s: L.s,
+                r: 0,
+                z: 50,
+                dur: 750
+            });
+
+            setMsg('…');
+
+            await sleep(350);
+
+            // Flip card
+
+            el.classList.add('flipped');
+
+            await sleep(1000);
+
+            // Show prediction
+
+            panel.classList.add('show');
+
+            // Aunt Wu becomes happy when the card appears
+            setAuntExpression('happy');
+
+            setMsg(MSG.reveal);
+
+            again.classList.add('show');
+
+            setState('revealed', 'done');
+
+        }
+
+        /* ============================================================
+           RESET / DRAW AGAIN
+           ============================================================ */
+
+        async function reset() {
+
+            if (state !== 'revealed') return;
+
+            setState('resetting', 'busy');
+
+            // Aunt Wu returns to neutral
+            setAuntExpression('neutral');
+
+            panel.classList.remove('show');
+            again.classList.remove('show');
+
+            chosen.classList.remove('flipped');
+
+            await sleep(500);
+
+            const n = cards.length;
+            const st = stepX();
+
+            cards.forEach((el, i) => {
+
+                pose(el, {
+                    x: (i - (n - 1) / 2) * st,
+                    y: 0,
+                    z: n - i,
+                    o: 1,
+                    delay: i * 50,
+                    dur: 650
+                });
+
+            });
+
+            await sleep(650 + n * 50);
+
+            chosen = null;
+
+            setState('idle', 'idle');
+
+            setMsg(MSG.idle);
+
+        }
+
+        /* ============================================================
+           CARD CLICK
+           ============================================================ */
+
+        function onCard(el) {
+
+            if (state === 'idle') {
+                shuffle();
+            }
+
+            else if (state === 'choose') {
+                pick(el);
+            }
+
+        }
+
+        again.addEventListener('click', reset);
+
+        /* ============================================================
+           RESIZE / ROTATION
+           ============================================================ */
+
+        addEventListener('resize', () => {
+
+            if (state === 'idle' || state === 'choose') {
+
+                const n = cards.length;
+                const st = stepX();
+
+                cards.forEach((el, i) => {
+
+                    pose(el, {
+                        x: (i - (n - 1) / 2) * st,
+                        z: n - i,
+                        dur: 0
+                    });
+
+                });
+
+            }
+
+            else if (state === 'revealed' && chosen) {
+
+                const L = revealLayout();
+
+                pose(chosen, {
+                    x: L.x,
+                    y: L.y,
+                    s: L.s,
+                    z: 50,
+                    dur: 0
+                });
+
+            }
+
+        });
+
+        /* ============================================================
+           WELCOME POPUP + DAILY HINT
+           The hint stays the same all day and changes at midnight
+           (visitor's local time). Add or edit lines freely.
+           ============================================================ */
+
+        const HINTS = [
+            'The first card that catches your eye already knows why.',
+            'A small kindness today will travel farther than you think.',
+            'Check the sky, but trust your own two feet.',
+            'Someone nearby is humming the answer. Listen.',
+            'Not every cloud needs reading. Some are just passing.',
+            'What you have been postponing is smaller than it looks.',
+            'A panda lily blooms for the one who keeps climbing.',
+            'Ask the question you are a little afraid to ask.',
+            'An old song will bring you a new idea.',
+            'Leave room for a surprise this afternoon.',
+            'The volcano is quiet. A good day to begin.',
+            'Say thank you to someone who does not expect it.',
+            'Patience is also a kind of bending.',
+            'If you lose your way, follow the smell of something warm.'
+        ];
+
+        const today = new Date();
+        const dayNumber = Math.floor(
+            Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000
+        );
+
+        document.getElementById('dailyHint').textContent = HINTS[dayNumber % HINTS.length];
+        const welcome = document.getElementById('welcome');
+        welcome.showModal();
+
+        // Reopen the hint at any time from the bottom bar
+        document.getElementById('hintBtn').addEventListener('click', () => welcome.showModal());
+
+        /* ============================================================
+           INTRO
+           ============================================================ */
+
+        // Start with neutral expression
+        setAuntExpression('neutral');
+
+        // Cards start as a pile and fan out
+
+        cards.forEach((el, i) => {
+
+            pose(el, {
+                x: 0,
+                y: -i * 1.2,
+                z: cards.length - i,
+                o: 0,
+                dur: 0
+            });
+
+        });
+
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                fan(90, 800);
+            })
+        );
+
+    </script>
+
+</body>
+</html>
